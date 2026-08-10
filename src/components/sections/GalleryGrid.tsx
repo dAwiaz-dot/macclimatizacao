@@ -34,21 +34,15 @@ export function GalleryGrid({ items }: { items: PortfolioItem[] }) {
               onClick={() => setSelectedId(item.id)}
               className="group relative block aspect-video w-full overflow-hidden bg-ice-100"
             >
-              <motion.div
-                className="absolute inset-0"
-                initial={{ scale: 1 }}
-                whileInView={{ scale: 1.06 }}
-                viewport={{ once: false, amount: 0.8 }}
-                transition={{ duration: 0.6, ease: "easeOut" }}
-              >
+              <div className="absolute inset-0">
                 <Image
                   src={item.image_url}
                   alt={item.title}
                   fill
                   sizes="(max-width: 768px) 100vw, 33vw"
-                  className="object-contain p-3 transition-transform duration-300 group-hover:scale-110"
+                  className="object-contain p-3"
                 />
-              </motion.div>
+              </div>
             </button>
             <div className="p-5">
               <h3 className="text-lg font-semibold text-mac-navy-800">{item.title}</h3>

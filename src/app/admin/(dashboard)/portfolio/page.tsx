@@ -39,7 +39,7 @@ export default async function PortfolioPage() {
               className="overflow-hidden rounded-2xl border border-mac-navy-100 bg-white shadow-sm"
             >
               <div className="relative aspect-video w-full bg-ice-100">
-                <Image src={item.image_url} alt={item.title} fill className="object-cover" />
+                <Image src={item.image_url} alt={item.title} fill className="object-contain p-3" />
               </div>
               <div className="p-4">
                 <p className="font-semibold text-mac-navy-800">{item.title}</p>

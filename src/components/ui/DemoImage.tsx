@@ -22,13 +22,18 @@ export function DemoImage({ src, alt, className, priority }: Props) {
   const isDemo = src.startsWith("/images/");
 
   return (
-    <div className={clsx("relative overflow-hidden", className)}>
+    <div
+      className={clsx(
+        "relative overflow-hidden bg-slate-100",
+        className
+      )}
+    >
       <Image
         src={src}
         alt={alt}
         fill
         priority={priority}
-        className="object-cover"
+        className="object-contain"
         sizes="(max-width: 768px) 100vw, 50vw"
       />
       {isDemo && (

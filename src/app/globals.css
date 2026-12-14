@@ -2,21 +2,51 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
-}
-
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 88px;
 }
 
 body {
   @apply bg-white text-mac-navy-800;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4 {
+  @apply font-display;
+  letter-spacing: -0.02em;
+}
+
+:focus-visible {
+  outline: 2px solid #0759C7;
+  outline-offset: 2px;
 }
 
 @layer components {
   .form-input {
-    @apply w-full rounded-lg border border-mac-navy-100 bg-white px-4 py-2.5 text-sm text-mac-navy-800 shadow-sm outline-none transition-colors placeholder:text-slate-400 focus:border-mac-sky-400 focus:ring-2 focus:ring-mac-sky-100;
+    @apply w-full rounded-xl border border-ice-200 bg-white px-4 py-3 text-sm text-mac-navy-800 outline-none transition-colors placeholder:text-slate-400 focus:border-mac-sky-500 focus:ring-4 focus:ring-mac-sky-100;
+  }
+  .form-input[aria-invalid="true"] {
+    @apply border-red-400 focus:border-red-500 focus:ring-red-100;
+  }
+  .card {
+    @apply rounded-2xl border border-ice-200 bg-white shadow-soft;
+  }
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-mac-sky-500;
+  }
+  .chip {
+    @apply inline-flex items-center rounded-full border border-ice-200 bg-white px-4 py-2 text-sm font-medium text-mac-navy-700 transition-colors hover:border-mac-sky-300 hover:text-mac-sky-600;
+  }
+  .chip-active {
+    @apply border-mac-navy-800 bg-mac-navy-800 text-white hover:border-mac-navy-800 hover:text-white;
+  }
+}
+
+/* Espaço para a barra inferior fixa no celular */
+@media (max-width: 1023px) {
+  .has-bottom-bar {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom));
   }
 }
 

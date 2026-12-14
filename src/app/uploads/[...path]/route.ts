@@ -15,7 +15,6 @@ const CONTENT_TYPES: Record<string, string> = {
   ".png": "image/png",
   ".webp": "image/webp",
   ".gif": "image/gif",
-  ".svg": "image/svg+xml",
   ".avif": "image/avif",
 };
 
@@ -36,12 +35,17 @@ export async function GET(
     await stat(filePath);
     const buffer = await readFile(filePath);
     const ext = path.extname(filePath).toLowerCase();
-    const contentType = CONTENT_TYPES[ext] ?? "application/octet-stream";
+    const contentType = CONTENT_TYPES[ext];
+    if (!contentType) {
+      return NextResponse.json({ error: "Arquivo não encontrado" }, { status: 404 });
+    }
 
     return new NextResponse(buffer, {
       headers: {
         "Content-Type": contentType,
         "Cache-Control": "public, max-age=31536000, immutable",
+        "X-Content-Type-Options": "nosniff",
+        "Content-Security-Policy": "default-src 'none'; sandbox",
       },
     });
   } catch {

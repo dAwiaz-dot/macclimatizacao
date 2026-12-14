@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/admin/require-admin";
 import { revalidatePath } from "next/cache";
 import { createCategory, deleteCategory } from "@/lib/categories";
 
@@ -11,6 +12,7 @@ export async function createCategoryAction(
   _prevState: CategoryFormState,
   formData: FormData
 ): Promise<CategoryFormState> {
+  await requireAdmin();
   const name = String(formData.get("name") ?? "").trim();
 
   if (!name) {
@@ -25,6 +27,7 @@ export async function createCategoryAction(
 }
 
 export async function deleteCategoryAction(id: string) {
+  await requireAdmin();
   await deleteCategory(id);
 
   revalidatePath("/admin/categorias");

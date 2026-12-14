@@ -1,39 +1,39 @@
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { Button } from "@/components/ui/Button";
+import { buttonClasses } from "@/components/ui/Button";
+import { TrackedLink } from "@/components/ui/TrackedLink";
+import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { whatsAppUrlDefault } from "@/lib/whatsapp";
 import { getContent, defaultProcessTimeline } from "@/lib/site-content";
 
 export async function ProcessTimeline() {
   const content = await getContent("processTimeline", defaultProcessTimeline);
+  if (content.steps.length === 0) return null;
 
   return (
-    <section className="bg-white py-20 sm:py-24">
+    <section className="bg-white py-20 sm:py-28">
       <Container>
-        <SectionHeading
-          eyebrow={content.eyebrow}
-          title={content.title}
-          description={content.description}
-        />
-
-        <ol className="mx-auto mt-12 grid max-w-4xl grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <SectionHeading eyebrow={content.eyebrow} title={content.title} description={content.description} />
+        <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {content.steps.map((step, index) => (
-            <li
-              key={step}
-              className="relative flex gap-4 rounded-2xl border border-mac-navy-100 bg-ice-50 p-5"
-            >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-mac-sky-500 text-sm font-bold text-white">
-                {index + 1}
+            <li key={step} className="relative rounded-2xl border border-ice-200 p-6">
+              <span className="font-display text-sm font-extrabold text-mac-sky-500">
+                {String(index + 1).padStart(2, "0")}
               </span>
-              <p className="text-sm font-medium text-mac-navy-800">{step}</p>
+              <p className="mt-3 font-semibold text-mac-navy-800">{step}</p>
             </li>
           ))}
         </ol>
-
-        <div className="mt-10 flex justify-center">
-          <Button href={whatsAppUrlDefault()} external size="lg">
+        <div className="mt-10">
+          <TrackedLink
+            href={whatsAppUrlDefault()}
+            event="whatsapp_click"
+            eventParams={{ location: "process" }}
+            className={buttonClasses("whatsapp", "lg")}
+          >
+            <WhatsAppIcon className="h-5 w-5" />
             {content.ctaLabel}
-          </Button>
+          </TrackedLink>
         </div>
       </Container>
     </section>

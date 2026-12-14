@@ -1,5 +1,24 @@
 # Site Mac Climatização
 
+> **Modernização 2026 (branch `modernizacao-2026`)** — nova identidade visual
+> (azul-marinho #0B192C, azul #0759C7, azul gelo #00BCEB, Manrope + Inter),
+> catálogo de produtos com página própria, calculadora de BTUs, diagnóstico
+> rápido, formulário de orçamento em 4 etapas que grava no painel, portfólio
+> com filtros e várias fotos, painel com Solicitações de orçamento (status,
+> busca, CSV), Banners e campanhas, Cidades atendidas, SEO e Configurações.
+>
+> Novas rotas públicas: `/produtos`, `/produtos/[slug]`, `/calculadora-de-btus`,
+> `/diagnostico`. Novas rotas do painel: `/admin/orcamentos`, `/admin/campanhas`,
+> `/admin/cidades`, `/admin/seo`, `/admin/configuracoes`. API: `POST /api/orcamento`.
+>
+> **Armazenamento:** continua em arquivos JSON + fotos em `DATA_ROOT`. Novas
+> coleções: `data/leads/` e os conteúdos `campaign`, `settings` e `seo`.
+> Campos novos de produtos/portfólio/depoimentos são opcionais — registros
+> antigos continuam funcionando sem migração. **Na Vercel o disco não é
+> persistente**: para o painel gravar em produção é preciso hospedar com volume
+> (ex.: Railway) ou trocar o armazenamento por um serviço (Vercel Blob/KV/Postgres).
+
+
 Site institucional e landing page de conversão para a **Mac Climatização**,
 empresa de climatização e ar-condicionado que atende Alfenas e região (MG).
 

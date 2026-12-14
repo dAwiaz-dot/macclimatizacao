@@ -1,105 +1,75 @@
 "use server";
 
+import { requireAdmin } from "@/lib/admin/require-admin";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { deleteImage, uploadImage } from "@/lib/admin/blob-store";
+import { deleteImage } from "@/lib/admin/blob-store";
+import { resolveImages } from "@/lib/admin/form-images";
 import {
   createPortfolioItem,
   deletePortfolioItem,
+  getPortfolioItemById,
+  portfolioCategories,
   updatePortfolioItem,
+  type PortfolioCategory,
+  type PortfolioInput,
 } from "@/lib/portfolio";
 
-export type PortfolioFormState = {
-  error?: string;
-};
+export type PortfolioFormState = { error?: string };
 
-const UPLOAD_ERROR =
-  "Não foi possível enviar a imagem. Verifique se o armazenamento está configurado (veja o README) e tente novamente.";
-
-export async function createPortfolioItemAction(
-  _prevState: PortfolioFormState,
-  formData: FormData
-): Promise<PortfolioFormState> {
-  const title = String(formData.get("title") ?? "").trim();
-  const description = String(formData.get("description") ?? "").trim();
-  const serviceDate = String(formData.get("service_date") ?? "").trim();
-  const image = formData.get("image") as File | null;
-
-  if (!title) {
-    return { error: "Informe um título para o trabalho realizado." };
-  }
-  if (!image || image.size === 0) {
-    return { error: "Selecione uma foto do trabalho realizado." };
-  }
-
-  let imageUrl: string;
-  try {
-    imageUrl = await uploadImage(image, "portfolio");
-  } catch (err) {
-    console.error("Erro ao enviar imagem do trabalho realizado:", err);
-    return { error: UPLOAD_ERROR };
-  }
-
-  await createPortfolioItem({
+function parse(fd: FormData): Omit<PortfolioInput, "images"> | { error: string } {
+  const s = (k: string, max: number) => String(fd.get(k) ?? "").trim().slice(0, max);
+  const title = s("title", 120);
+  if (!title) return { error: "Informe um título para o trabalho realizado." };
+  const category = s("category", 30) as PortfolioCategory;
+  const date = s("service_date", 10);
+  return {
     title,
-    description: description || null,
-    service_date: serviceDate || null,
-    image_url: imageUrl,
-  });
+    description: s("description", 1500) || null,
+    service_date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null,
+    category: portfolioCategories.some((c) => c.id === category) ? category : "",
+    city: s("city", 60),
+    active: fd.get("active") === "on",
+    order: Math.round(Number(fd.get("order")) || 0),
+  };
+}
 
-  revalidatePath("/");
-  revalidatePath("/trabalhos-realizados");
+function refresh() {
+  revalidatePath("/", "layout");
   revalidatePath("/admin/portfolio");
+}
+
+export async function createPortfolioItemAction(_prev: PortfolioFormState, fd: FormData): Promise<PortfolioFormState> {
+  await requireAdmin();
+  const data = parse(fd);
+  if ("error" in data) return data;
+  const { images, error } = await resolveImages(fd, "portfolio", []);
+  if (error) return { error };
+  if (images.length === 0) return { error: "Adicione pelo menos uma foto do trabalho." };
+  await createPortfolioItem({ ...data, images });
+  refresh();
   redirect("/admin/portfolio");
 }
 
-export async function updatePortfolioItemAction(
-  id: string,
-  _prevState: PortfolioFormState,
-  formData: FormData
-): Promise<PortfolioFormState> {
-  const title = String(formData.get("title") ?? "").trim();
-  const description = String(formData.get("description") ?? "").trim();
-  const serviceDate = String(formData.get("service_date") ?? "").trim();
-  const image = formData.get("image") as File | null;
-  const previousImageUrl = String(formData.get("previousImageUrl") ?? "");
-
-  if (!title) {
-    return { error: "Informe um título para o trabalho realizado." };
-  }
-
-  let imageUrl = previousImageUrl;
-
-  if (image && image.size > 0) {
-    try {
-      imageUrl = await uploadImage(image, "portfolio");
-    } catch (err) {
-      console.error("Erro ao enviar imagem do trabalho realizado:", err);
-      return { error: UPLOAD_ERROR };
-    }
-    if (previousImageUrl) {
-      await deleteImage(previousImageUrl);
-    }
-  }
-
-  await updatePortfolioItem(id, {
-    title,
-    description: description || null,
-    service_date: serviceDate || null,
-    image_url: imageUrl,
-  });
-
-  revalidatePath("/");
-  revalidatePath("/trabalhos-realizados");
-  revalidatePath("/admin/portfolio");
+export async function updatePortfolioItemAction(id: string, _prev: PortfolioFormState, fd: FormData): Promise<PortfolioFormState> {
+  await requireAdmin();
+  const existing = await getPortfolioItemById(id);
+  if (!existing) return { error: "Trabalho não encontrado." };
+  const data = parse(fd);
+  if ("error" in data) return data;
+  const { images, error } = await resolveImages(fd, "portfolio", existing.images);
+  if (error) return { error };
+  if (images.length === 0) return { error: "Mantenha pelo menos uma foto." };
+  await updatePortfolioItem(id, { ...data, images });
+  await Promise.all(existing.images.filter((u) => !images.includes(u)).map(deleteImage));
+  refresh();
   redirect("/admin/portfolio");
 }
 
-export async function deletePortfolioItemAction(id: string, imageUrl: string) {
+export async function deletePortfolioItemAction(id: string) {
+  await requireAdmin();
+  const existing = await getPortfolioItemById(id);
   await deletePortfolioItem(id);
-  await deleteImage(imageUrl);
-
-  revalidatePath("/");
-  revalidatePath("/trabalhos-realizados");
-  revalidatePath("/admin/portfolio");
+  if (existing) await Promise.all(existing.images.map(deleteImage));
+  refresh();
 }

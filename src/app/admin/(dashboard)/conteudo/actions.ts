@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/admin/require-admin";
 import { revalidatePath } from "next/cache";
 import { uploadImage } from "@/lib/admin/blob-store";
 import {
@@ -25,6 +26,7 @@ export async function updateHeroAction(
   _prevState: ContentFormState,
   formData: FormData
 ): Promise<ContentFormState> {
+  await requireAdmin();
   const badge = String(formData.get("badge") ?? "").trim();
   const title = String(formData.get("title") ?? "").trim();
   const subtitle = String(formData.get("subtitle") ?? "").trim();
@@ -57,7 +59,7 @@ export async function updateHeroAction(
     image_url: imageUrl,
   });
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/conteudo");
   return { success: true };
 }
@@ -66,6 +68,7 @@ export async function updateAboutAction(
   _prevState: ContentFormState,
   formData: FormData
 ): Promise<ContentFormState> {
+  await requireAdmin();
   const badge = String(formData.get("badge") ?? "").trim();
   const title = String(formData.get("title") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
@@ -96,7 +99,7 @@ export async function updateAboutAction(
     image_url: imageUrl,
   });
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/conteudo");
   return { success: true };
 }
@@ -105,6 +108,7 @@ export async function updateTrustBarAction(
   _prevState: ContentFormState,
   formData: FormData
 ): Promise<ContentFormState> {
+  await requireAdmin();
   const items = linesToList(formData.get("items"));
 
   if (items.length === 0) {
@@ -113,7 +117,7 @@ export async function updateTrustBarAction(
 
   await updateContent("trustBar", { items });
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/conteudo");
   return { success: true };
 }
@@ -122,6 +126,7 @@ export async function updateWhyChooseUsAction(
   _prevState: ContentFormState,
   formData: FormData
 ): Promise<ContentFormState> {
+  await requireAdmin();
   const eyebrow = String(formData.get("eyebrow") ?? "").trim();
   const title = String(formData.get("title") ?? "").trim();
   const reasons = linesToList(formData.get("reasons"));
@@ -132,7 +137,7 @@ export async function updateWhyChooseUsAction(
 
   await updateContent("whyChooseUs", { eyebrow, title, reasons });
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/conteudo");
   return { success: true };
 }
@@ -141,6 +146,7 @@ export async function updateMaintenanceBenefitsAction(
   _prevState: ContentFormState,
   formData: FormData
 ): Promise<ContentFormState> {
+  await requireAdmin();
   const eyebrow = String(formData.get("eyebrow") ?? "").trim();
   const title = String(formData.get("title") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
@@ -157,7 +163,7 @@ export async function updateMaintenanceBenefitsAction(
     benefits,
   });
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/conteudo");
   return { success: true };
 }
@@ -166,6 +172,7 @@ export async function updateProcessTimelineAction(
   _prevState: ContentFormState,
   formData: FormData
 ): Promise<ContentFormState> {
+  await requireAdmin();
   const eyebrow = String(formData.get("eyebrow") ?? "").trim();
   const title = String(formData.get("title") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
@@ -184,7 +191,7 @@ export async function updateProcessTimelineAction(
     ctaLabel,
   });
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/conteudo");
   return { success: true };
 }
@@ -193,6 +200,7 @@ export async function updateResidentialCommercialAction(
   _prevState: ContentFormState,
   formData: FormData
 ): Promise<ContentFormState> {
+  await requireAdmin();
   const residentialTitle = String(formData.get("residentialTitle") ?? "").trim();
   const residentialDescription = String(
     formData.get("residentialDescription") ?? ""
@@ -225,7 +233,7 @@ export async function updateResidentialCommercialAction(
     },
   });
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/conteudo");
   return { success: true };
 }
@@ -234,6 +242,7 @@ export async function updateFinalCtaAction(
   _prevState: ContentFormState,
   formData: FormData
 ): Promise<ContentFormState> {
+  await requireAdmin();
   const title = String(formData.get("title") ?? "").trim();
   const subtitle = String(formData.get("subtitle") ?? "").trim();
   const ctaLabel = String(formData.get("ctaLabel") ?? "").trim();
@@ -244,7 +253,7 @@ export async function updateFinalCtaAction(
 
   await updateContent("finalCta", { title, subtitle, ctaLabel });
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/conteudo");
   return { success: true };
 }
@@ -253,6 +262,7 @@ export async function updateQuickDiagnosisHeaderAction(
   _prevState: ContentFormState,
   formData: FormData
 ): Promise<ContentFormState> {
+  await requireAdmin();
   const eyebrow = String(formData.get("eyebrow") ?? "").trim();
   const title = String(formData.get("title") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
@@ -263,7 +273,7 @@ export async function updateQuickDiagnosisHeaderAction(
 
   await updateContent("quickDiagnosisHeader", { eyebrow, title, description });
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/conteudo");
   return { success: true };
 }
@@ -272,6 +282,7 @@ export async function updateBeforeAfterHeaderAction(
   _prevState: ContentFormState,
   formData: FormData
 ): Promise<ContentFormState> {
+  await requireAdmin();
   const eyebrow = String(formData.get("eyebrow") ?? "").trim();
   const title = String(formData.get("title") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
@@ -282,7 +293,7 @@ export async function updateBeforeAfterHeaderAction(
 
   await updateContent("beforeAfterHeader", { eyebrow, title, description });
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/conteudo");
   return { success: true };
 }
@@ -291,6 +302,7 @@ export async function updateServiceAreaAction(
   _prevState: ContentFormState,
   formData: FormData
 ): Promise<ContentFormState> {
+  await requireAdmin();
   const eyebrow = String(formData.get("eyebrow") ?? "").trim();
   const title = String(formData.get("title") ?? "").trim();
   const citiesServed = linesToList(formData.get("citiesServed"));
@@ -301,7 +313,7 @@ export async function updateServiceAreaAction(
 
   await updateContent("serviceArea", { eyebrow, title, citiesServed });
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/contato");
   revalidatePath("/admin/conteudo");
   return { success: true };
@@ -311,6 +323,7 @@ export async function updateFooterAction(
   _prevState: ContentFormState,
   formData: FormData
 ): Promise<ContentFormState> {
+  await requireAdmin();
   const description = String(formData.get("description") ?? "").trim();
 
   if (!description) {
@@ -328,6 +341,7 @@ export async function updateHeaderAction(
   _prevState: ContentFormState,
   formData: FormData
 ): Promise<ContentFormState> {
+  await requireAdmin();
   const ctaLabel = String(formData.get("ctaLabel") ?? "").trim();
 
   if (!ctaLabel) {
@@ -345,6 +359,7 @@ export async function updateBrandingAction(
   _prevState: ContentFormState,
   formData: FormData
 ): Promise<ContentFormState> {
+  await requireAdmin();
   const image = formData.get("image") as File | null;
 
   const current = await getContent("branding", defaultBranding);
@@ -370,6 +385,7 @@ export async function updateContactPageAction(
   _prevState: ContentFormState,
   formData: FormData
 ): Promise<ContentFormState> {
+  await requireAdmin();
   const eyebrow = String(formData.get("eyebrow") ?? "").trim();
   const title = String(formData.get("title") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();

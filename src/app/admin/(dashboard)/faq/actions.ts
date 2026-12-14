@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/admin/require-admin";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createFaqItem, deleteFaqItem, updateFaqItem } from "@/lib/faq";
@@ -12,6 +13,7 @@ export async function createFaqAction(
   _prevState: FaqFormState,
   formData: FormData
 ): Promise<FaqFormState> {
+  await requireAdmin();
   const question = String(formData.get("question") ?? "").trim();
   const answer = String(formData.get("answer") ?? "").trim();
 
@@ -21,7 +23,7 @@ export async function createFaqAction(
 
   await createFaqItem({ question, answer });
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/faq");
   redirect("/admin/faq");
 }
@@ -31,6 +33,7 @@ export async function updateFaqAction(
   _prevState: FaqFormState,
   formData: FormData
 ): Promise<FaqFormState> {
+  await requireAdmin();
   const question = String(formData.get("question") ?? "").trim();
   const answer = String(formData.get("answer") ?? "").trim();
 
@@ -40,14 +43,15 @@ export async function updateFaqAction(
 
   await updateFaqItem(id, { question, answer });
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/faq");
   redirect("/admin/faq");
 }
 
 export async function deleteFaqAction(id: string) {
+  await requireAdmin();
   await deleteFaqItem(id);
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/faq");
 }

@@ -1,7 +1,9 @@
+import { getContent, defaultServiceArea } from "@/lib/site-content";
 import { PortfolioForm } from "../PortfolioForm";
 import { createPortfolioItemAction } from "../actions";
 
-export default function NovoPortfolioItemPage() {
+export default async function NovoPortfolioItemPage() {
+  const area = await getContent("serviceArea", defaultServiceArea);
   return (
     <div>
       <h1 className="text-2xl font-bold text-mac-navy-800">Novo trabalho realizado</h1>
@@ -10,7 +12,7 @@ export default function NovoPortfolioItemPage() {
       </p>
 
       <div className="mt-8">
-        <PortfolioForm action={createPortfolioItemAction} submitLabel="Salvar" />
+        <PortfolioForm action={createPortfolioItemAction} submitLabel="Salvar" cities={area.citiesServed} />
       </div>
     </div>
   );

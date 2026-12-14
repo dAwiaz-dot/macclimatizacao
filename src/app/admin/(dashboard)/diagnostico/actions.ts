@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/admin/require-admin";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
@@ -22,6 +23,7 @@ export async function createDiagnosisOptionAction(
   _prevState: DiagnosisFormState,
   formData: FormData
 ): Promise<DiagnosisFormState> {
+  await requireAdmin();
   const { label, whatsappMessage } = parseInput(formData);
 
   if (!label || !whatsappMessage) {
@@ -30,7 +32,7 @@ export async function createDiagnosisOptionAction(
 
   await createDiagnosisOption({ label, whatsappMessage });
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/diagnostico");
   redirect("/admin/diagnostico");
 }
@@ -40,6 +42,7 @@ export async function updateDiagnosisOptionAction(
   _prevState: DiagnosisFormState,
   formData: FormData
 ): Promise<DiagnosisFormState> {
+  await requireAdmin();
   const { label, whatsappMessage } = parseInput(formData);
 
   if (!label || !whatsappMessage) {
@@ -48,14 +51,15 @@ export async function updateDiagnosisOptionAction(
 
   await updateDiagnosisOption(id, { label, whatsappMessage });
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/diagnostico");
   redirect("/admin/diagnostico");
 }
 
 export async function deleteDiagnosisOptionAction(id: string) {
+  await requireAdmin();
   await deleteDiagnosisOption(id);
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/diagnostico");
 }

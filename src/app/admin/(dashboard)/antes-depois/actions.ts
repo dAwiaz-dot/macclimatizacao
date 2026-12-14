@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/admin/require-admin";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { deleteImage, uploadImage } from "@/lib/admin/blob-store";
@@ -20,6 +21,7 @@ export async function createBeforeAfterItemAction(
   _prevState: BeforeAfterFormState,
   formData: FormData
 ): Promise<BeforeAfterFormState> {
+  await requireAdmin();
   const title = String(formData.get("title") ?? "").trim();
   const beforeImage = formData.get("beforeImage") as File | null;
   const afterImage = formData.get("afterImage") as File | null;
@@ -52,7 +54,7 @@ export async function createBeforeAfterItemAction(
     after_image_url: afterImageUrl,
   });
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/antes-depois");
   redirect("/admin/antes-depois");
 }
@@ -62,6 +64,7 @@ export async function updateBeforeAfterItemAction(
   _prevState: BeforeAfterFormState,
   formData: FormData
 ): Promise<BeforeAfterFormState> {
+  await requireAdmin();
   const title = String(formData.get("title") ?? "").trim();
   const beforeImage = formData.get("beforeImage") as File | null;
   const afterImage = formData.get("afterImage") as File | null;
@@ -95,7 +98,7 @@ export async function updateBeforeAfterItemAction(
     after_image_url: afterImageUrl,
   });
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/antes-depois");
   redirect("/admin/antes-depois");
 }
@@ -105,9 +108,10 @@ export async function deleteBeforeAfterItemAction(
   beforeImageUrl: string,
   afterImageUrl: string
 ) {
+  await requireAdmin();
   await deleteBeforeAfterItem(id);
   await Promise.all([deleteImage(beforeImageUrl), deleteImage(afterImageUrl)]);
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/antes-depois");
 }

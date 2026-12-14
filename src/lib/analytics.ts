@@ -1,6 +1,9 @@
-// Camada fina de rastreamento de eventos, preparada para Google Analytics (GA4),
-// Google Tag Manager e Meta Pixel. Os scripts reais só são carregados quando os
-// respectivos IDs são definidos nas variáveis de ambiente (ver .env.example).
+// Camada de rastreamento de eventos (GA4 / GTM / Meta Pixel). Os scripts só
+// são carregados depois do consentimento de cookies (ver CookieConsent).
+//
+// Importante: "whatsapp_click" é só o clique no botão. Contato efetivamente
+// recebido é medido no painel (Solicitações de orçamento) pelo evento
+// "generate_lead", disparado quando o formulário é gravado no servidor.
 
 declare global {
   interface Window {
@@ -17,8 +20,12 @@ export type AnalyticsEventName =
   | "phone_click"
   | "quote_request"
   | "service_view"
+  | "product_view"
   | "map_open"
-  | "form_submit";
+  | "form_submit"
+  | "generate_lead"
+  | "btu_calculator_use"
+  | "quick_diagnosis_use";
 
 export function trackEvent(
   name: AnalyticsEventName,

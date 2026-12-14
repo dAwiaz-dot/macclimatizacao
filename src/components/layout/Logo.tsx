@@ -1,9 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
+import { clsx } from "clsx";
 
 const defaultSrc = "/images/logo/mac-climatizacao-logo-full.png";
 
-export function Logo({ src, alt }: { src?: string; alt?: string }) {
+export function Logo({ src, alt, className }: { src?: string; alt?: string; className?: string }) {
   return (
     <Link
       href="/"
@@ -13,10 +14,10 @@ export function Logo({ src, alt }: { src?: string; alt?: string }) {
       <Image
         src={src || defaultSrc}
         alt={alt || "Mac Climatização"}
-        width={1536}
-        height={590}
+        width={260}
+        height={100}
         priority
-        className="h-16 w-auto sm:h-14"
+        className={clsx("h-12 w-auto sm:h-14", className)}
       />
     </Link>
   );

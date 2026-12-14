@@ -75,22 +75,78 @@ function uploadUrlToFilePath(url: string): string {
   return path.join(UPLOADS_DIR, relative);
 }
 
+const MAX_UPLOAD_BYTES = 12 * 1024 * 1024; // 12 MB antes da compressão
+
+function detectImageType(buf: Buffer): "jpeg" | "png" | "webp" | "avif" | "gif" | null {
+  if (buf.length < 12) return null;
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return "jpeg";
+  if (buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "png";
+  if (buf.toString("ascii", 0, 4) === "RIFF" && buf.toString("ascii", 8, 12) === "WEBP") return "webp";
+  if (buf.toString("ascii", 4, 8) === "ftyp" && /avi[fs]|mif1|heic/.test(buf.toString("ascii", 8, 12))) return "avif";
+  if (buf.toString("ascii", 0, 3) === "GIF") return "gif";
+  return null;
+}
+
+export class UploadValidationError extends Error {}
+
+/**
+ * Valida (pelo conteúdo real do arquivo, não pela extensão), redimensiona
+ * para no máximo 2000px e grava em WebP. SVG e outros formatos são recusados.
+ */
 export async function uploadImage(
   file: File,
-  folder: "products" | "portfolio" | "content" | "services"
+  folder: "products" | "portfolio" | "content" | "services" | "testimonials"
 ): Promise<string> {
-  const safeName = file.name.replace(/[^a-zA-Z0-9.\-_]/g, "_");
-  const filename = `${Date.now()}-${safeName}`;
+  if (file.size > MAX_UPLOAD_BYTES) {
+    throw new UploadValidationError("A imagem passa de 12 MB. Escolha uma foto menor.");
+  }
+  const input = Buffer.from(await file.arrayBuffer());
+  const type = detectImageType(input);
+  if (!type) {
+    throw new UploadValidationError("Formato não aceito. Envie JPG, PNG, WebP ou AVIF.");
+  }
+
+  let output: Buffer = input;
+  let ext = type === "jpeg" ? "jpg" : type;
+  try {
+    const sharp = (await import("sharp")).default;
+    output = await sharp(input, { animated: false })
+      .rotate()
+      .resize({ width: 2000, height: 2000, fit: "inside", withoutEnlargement: true })
+      .webp({ quality: 82 })
+      .toBuffer();
+    ext = "webp";
+  } catch (err) {
+    // Sem sharp disponível, grava o original já validado.
+    console.error("Compressão indisponível, gravando original:", err);
+  }
+
+  const base = file.name.replace(/\.[^.]+$/, "").replace(/[^a-zA-Z0-9\-_]/g, "_").slice(0, 60) || "imagem";
+  const filename = `${Date.now()}-${base}.${ext}`;
   const filePath = path.join(UPLOADS_DIR, folder, filename);
 
   await mkdir(path.dirname(filePath), { recursive: true });
-  const buffer = Buffer.from(await file.arrayBuffer());
-  await writeFile(filePath, buffer);
+  await writeFile(filePath, output);
 
   return `/uploads/${folder}/${filename}`;
 }
 
+/** Envia várias imagens de um campo <input multiple>. Ignora campos vazios. */
+export async function uploadImages(
+  files: FormDataEntryValue[],
+  folder: Parameters<typeof uploadImage>[1]
+): Promise<string[]> {
+  const urls: string[] = [];
+  for (const entry of files) {
+    if (typeof entry === "object" && entry !== null && "arrayBuffer" in entry && entry.size > 0) {
+      urls.push(await uploadImage(entry as File, folder));
+    }
+  }
+  return urls;
+}
+
 export async function deleteImage(url: string): Promise<void> {
+  if (!url || !url.startsWith("/uploads/") || url.includes("..")) return;
   try {
     await rm(uploadUrlToFilePath(url));
   } catch (err) {

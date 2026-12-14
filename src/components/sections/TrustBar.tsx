@@ -5,27 +5,21 @@ const icons = [Wrench, ShieldCheck, Sparkles, Building2, MessageCircle];
 
 export async function TrustBar() {
   const content = await getContent("trustBar", defaultTrustBar);
+  if (content.items.length === 0) return null;
 
   return (
-    <section className="border-b border-mac-navy-100 bg-white py-8">
-      <div className="mx-auto grid w-full max-w-7xl grid-cols-2 gap-6 px-4 sm:grid-cols-3 sm:px-6 lg:grid-cols-5 lg:px-8">
+    <section aria-label="Destaques" className="border-b border-ice-200 bg-white">
+      <ul className="mx-auto flex w-full max-w-7xl snap-x gap-8 overflow-x-auto px-4 py-6 sm:px-6 lg:justify-between lg:px-8 [scrollbar-width:none]">
         {content.items.map((label, index) => {
           const Icon = icons[index % icons.length];
           return (
-            <div
-              key={label}
-              className="flex flex-col items-center gap-2 text-center sm:flex-row sm:text-left"
-            >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-mac-sky-50 text-mac-sky-600">
-                <Icon className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <span className="text-xs font-medium text-mac-navy-700 sm:text-sm">
-                {label}
-              </span>
-            </div>
+            <li key={label} className="flex shrink-0 snap-start items-center gap-3">
+              <Icon className="h-5 w-5 text-mac-sky-500" aria-hidden="true" />
+              <span className="whitespace-nowrap text-sm font-semibold text-mac-navy-700">{label}</span>
+            </li>
           );
         })}
-      </div>
+      </ul>
     </section>
   );
 }

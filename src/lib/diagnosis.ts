@@ -64,6 +64,20 @@ const fallbackOptions: DiagnosisOption[] = [
     created_at: "2024-01-01T00:00:06.000Z",
   },
   {
+    id: "nao-liga",
+    label: "Não está ligando",
+    whatsappMessage:
+      "Olá, encontrei a Mac Climatização pelo site. Meu ar-condicionado não está ligando e gostaria de solicitar uma avaliação.",
+    created_at: "2024-01-01T00:00:06.500Z",
+  },
+  {
+    id: "codigo-erro",
+    label: "Apresenta código de erro",
+    whatsappMessage:
+      "Olá, encontrei a Mac Climatização pelo site. Meu ar-condicionado está mostrando um código de erro e gostaria de solicitar uma avaliação.",
+    created_at: "2024-01-01T00:00:06.600Z",
+  },
+  {
     id: "outro",
     label: "Outro problema",
     whatsappMessage:
@@ -82,7 +96,13 @@ export async function getDiagnosisOptions(): Promise<DiagnosisOption[]> {
     );
     return fallbackOptions;
   }
-  return options.sort((a, b) => a.created_at.localeCompare(b.created_at));
+  // Opções novas do diagnóstico (2026) que ainda não existem no painel
+  // aparecem junto — sem gravar nada, então o que foi editado é preservado.
+  const ids = new Set(options.map((o) => o.id));
+  const added = fallbackOptions.filter(
+    (o) => (o.id === "nao-liga" || o.id === "codigo-erro") && !ids.has(o.id)
+  );
+  return [...options, ...added].sort((a, b) => a.created_at.localeCompare(b.created_at));
 }
 
 export async function getDiagnosisOptionById(

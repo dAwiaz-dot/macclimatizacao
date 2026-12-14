@@ -88,6 +88,21 @@ export function TestimonialForm({
         </p>
       )}
 
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="block">
+          <span className="mb-1.5 block text-sm font-medium text-mac-navy-700">Origem</span>
+          <select name="source" defaultValue={testimonial?.source ?? "manual"} className="form-input">
+            <option value="manual">Depoimento recebido diretamente</option>
+            <option value="google">Copiado do perfil no Google</option>
+          </select>
+        </label>
+        <label className="flex items-center gap-2 pt-7 text-sm font-medium text-mac-navy-700">
+          <input type="checkbox" name="active" defaultChecked={testimonial?.active !== false} className="h-4 w-4 accent-mac-sky-500" />
+          Publicado no site
+        </label>
+      </div>
+      <p className="text-xs text-slate-500">Cadastre apenas avaliações reais, com autorização do cliente ou já públicas no Google.</p>
+
       <SubmitButton label={submitLabel} />
     </form>
   );

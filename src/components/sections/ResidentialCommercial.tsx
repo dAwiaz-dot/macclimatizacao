@@ -1,61 +1,35 @@
-import { Home, Building2 } from "lucide-react";
+import { Home, Building2, ArrowRight } from "lucide-react";
 import { Container } from "@/components/ui/Container";
-import { Button } from "@/components/ui/Button";
+import { TrackedLink } from "@/components/ui/TrackedLink";
 import { whatsAppUrlForService } from "@/lib/whatsapp";
 import { getContent, defaultResidentialCommercial } from "@/lib/site-content";
 
 export async function ResidentialCommercial() {
-  const content = await getContent(
-    "residentialCommercial",
-    defaultResidentialCommercial
-  );
+  const content = await getContent("residentialCommercial", defaultResidentialCommercial);
+  const items = [
+    { ...content.residential, icon: Home, context: "atendimento residencial" },
+    { ...content.commercial, icon: Building2, context: "atendimento comercial" },
+  ];
 
   return (
-    <section className="bg-mac-navy-800 py-20 sm:py-24">
-      <Container>
-        <div className="grid gap-6 lg:grid-cols-2">
-          <div className="rounded-3xl bg-white/5 p-8 ring-1 ring-white/10">
-            <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-mac-sky-500/20 text-mac-sky-300">
-              <Home className="h-6 w-6" aria-hidden="true" />
-            </span>
-            <h3 className="mt-5 text-2xl font-bold text-white">
-              {content.residential.title}
-            </h3>
-            <p className="mt-3 text-sm leading-relaxed text-ice-100/80">
-              {content.residential.description}
-            </p>
-            <Button
-              href={whatsAppUrlForService("atendimento residencial")}
-              external
-              variant="outlineLight"
-              size="md"
-              className="mt-6"
+    <section className="bg-ice-100 py-20 sm:py-24">
+      <Container className="grid gap-5 lg:grid-cols-2">
+        {items.map(({ icon: Icon, ...item }) => (
+          <div key={item.title} className="card flex flex-col p-8 sm:p-10">
+            <Icon className="h-7 w-7 text-mac-sky-500" aria-hidden="true" />
+            <h2 className="mt-6 text-2xl font-extrabold text-mac-navy-800">{item.title}</h2>
+            <p className="mt-3 flex-1 leading-relaxed text-slate-600">{item.description}</p>
+            <TrackedLink
+              href={whatsAppUrlForService(item.context)}
+              event="whatsapp_click"
+              eventParams={{ location: "residential_commercial", type: item.context }}
+              className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-mac-sky-600 hover:text-mac-sky-700"
             >
-              {content.residential.ctaLabel}
-            </Button>
+              {item.ctaLabel}
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </TrackedLink>
           </div>
-
-          <div className="rounded-3xl bg-white/5 p-8 ring-1 ring-white/10">
-            <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-mac-sky-500/20 text-mac-sky-300">
-              <Building2 className="h-6 w-6" aria-hidden="true" />
-            </span>
-            <h3 className="mt-5 text-2xl font-bold text-white">
-              {content.commercial.title}
-            </h3>
-            <p className="mt-3 text-sm leading-relaxed text-ice-100/80">
-              {content.commercial.description}
-            </p>
-            <Button
-              href={whatsAppUrlForService("atendimento comercial")}
-              external
-              variant="outlineLight"
-              size="md"
-              className="mt-6"
-            >
-              {content.commercial.ctaLabel}
-            </Button>
-          </div>
-        </div>
+        ))}
       </Container>
     </section>
   );

@@ -28,15 +28,15 @@ export type HeroContent = {
 };
 
 export const defaultHero: HeroContent = {
-  badge: "Alfenas e região — MG",
-  title: "Climatização com qualidade para sua casa ou empresa",
+  badge: "Climatização em Alfenas e região",
+  title: "Seu conforto em todas as estações.",
   subtitle:
-    "Venda, instalação, manutenção, reparo e higienização de ar-condicionado em Alfenas e região.",
+    "Instalação, manutenção, higienização e venda de ar-condicionado para sua casa ou empresa em Alfenas e região.",
   differentials: [
-    "Atendimento em Alfenas e região",
-    "Serviços residenciais e comerciais",
-    "Orçamento rápido",
-    "Atendimento especializado",
+    "Atendimento residencial e comercial",
+    "Orçamento sem compromisso",
+    "Atendimento direto pelo WhatsApp",
+    "Venda, instalação e manutenção no mesmo lugar",
   ],
   calloutText:
     "Seu ar-condicionado não está gelando, está pingando ou com mau cheiro?",
@@ -204,7 +204,7 @@ export const defaultBeforeAfterHeader: BeforeAfterHeaderContent = {
   eyebrow: "Antes e depois",
   title: "Resultados de higienização e manutenção",
   description:
-    "Arraste o controle para comparar. As imagens reais serão adicionadas conforme os registros dos serviços forem organizados.",
+    "Arraste o controle para comparar o equipamento antes e depois do serviço.",
 };
 
 export type ServiceAreaContent = {
@@ -254,4 +254,53 @@ export const defaultContactPage: ContactPageContent = {
   eyebrow: "Contato",
   title: "Fale com a Mac Climatização",
   description: "Escolha o canal mais conveniente para você.",
+};
+
+export type CampaignContent = {
+  active: boolean;
+  text: string;
+  ctaLabel: string;
+  whatsappMessage: string;
+};
+
+export const defaultCampaign: CampaignContent = {
+  active: false,
+  text: "",
+  ctaLabel: "Quero aproveitar",
+  whatsappMessage: "",
+};
+
+export type SettingsContent = {
+  businessHours: string[];
+  gaId: string;
+  gtmId: string;
+  metaPixelId: string;
+  googleSiteVerification: string;
+  googleReviewsUrl: string;
+};
+
+export const defaultSettings: SettingsContent = {
+  businessHours: [],
+  gaId: process.env.NEXT_PUBLIC_GA_ID ?? "",
+  gtmId: process.env.NEXT_PUBLIC_GTM_ID ?? "",
+  metaPixelId: process.env.NEXT_PUBLIC_META_PIXEL_ID ?? "",
+  googleSiteVerification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ?? "",
+  googleReviewsUrl: company.googleMapsUrl,
+};
+
+export type SeoContent = {
+  homeTitle: string;
+  homeDescription: string;
+  productsDescription: string;
+  portfolioDescription: string;
+};
+
+export const defaultSeo: SeoContent = {
+  homeTitle: "Ar-condicionado em Alfenas e região | Mac Climatização",
+  homeDescription:
+    "Instalação, manutenção, higienização e venda de ar-condicionado em Alfenas e região. Peça seu orçamento pelo WhatsApp com a Mac Climatização.",
+  productsDescription:
+    "Ar-condicionado split, inverter e insumos em Alfenas. Veja os equipamentos disponíveis na Mac Climatização e peça seu orçamento.",
+  portfolioDescription:
+    "Instalações, higienizações e manutenções de ar-condicionado realizadas pela Mac Climatização em Alfenas e região.",
 };

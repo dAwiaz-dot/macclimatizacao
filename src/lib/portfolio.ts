@@ -1,60 +1,63 @@
 import { randomUUID } from "crypto";
 import { deleteJson, listJson, readJson, writeJson } from "@/lib/admin/blob-store";
+import type { PortfolioItem } from "@/lib/portfolio-types";
 
-export type PortfolioItem = {
-  id: string;
-  title: string;
-  description: string | null;
-  service_date: string | null;
-  image_url: string;
-  created_at: string;
-};
+export * from "@/lib/portfolio-types";
+
+type Stored = Partial<PortfolioItem> & { id: string; title: string; created_at: string };
 
 const PORTFOLIO_PREFIX = "data/portfolio/";
 const portfolioPath = (id: string) => `${PORTFOLIO_PREFIX}${id}.json`;
 
+function normalize(raw: Stored): PortfolioItem {
+  const images = raw.images?.length ? raw.images : raw.image_url ? [raw.image_url] : [];
+  return {
+    id: raw.id,
+    title: raw.title,
+    description: raw.description ?? null,
+    service_date: raw.service_date ?? null,
+    image_url: images[0] ?? "",
+    images,
+    category: raw.category ?? "",
+    city: raw.city ?? "",
+    active: raw.active ?? true,
+    order: typeof raw.order === "number" ? raw.order : 0,
+    created_at: raw.created_at,
+  };
+}
+
 export async function getPortfolioItems(): Promise<PortfolioItem[]> {
-  const items = await listJson<PortfolioItem>(PORTFOLIO_PREFIX);
-  return items.sort((a, b) => b.created_at.localeCompare(a.created_at));
+  const items = (await listJson<Stored>(PORTFOLIO_PREFIX)).map(normalize);
+  return items.sort((a, b) => a.order - b.order || b.created_at.localeCompare(a.created_at));
+}
+
+export async function getPublicPortfolioItems(): Promise<PortfolioItem[]> {
+  return (await getPortfolioItems()).filter((item) => item.active && item.images.length > 0);
 }
 
 export async function getPortfolioItemById(id: string): Promise<PortfolioItem | null> {
-  return readJson<PortfolioItem>(portfolioPath(id));
+  const raw = await readJson<Stored>(portfolioPath(id));
+  return raw ? normalize(raw) : null;
 }
 
-export async function createPortfolioItem(input: {
-  title: string;
-  description: string | null;
-  service_date: string | null;
-  image_url: string;
-}): Promise<void> {
-  const item: PortfolioItem = {
-    id: randomUUID(),
-    title: input.title,
-    description: input.description,
-    service_date: input.service_date,
-    image_url: input.image_url,
+export type PortfolioInput = Omit<PortfolioItem, "id" | "created_at" | "image_url">;
+
+export async function createPortfolioItem(input: PortfolioInput): Promise<void> {
+  const id = randomUUID();
+  await writeJson(portfolioPath(id), {
+    ...input,
+    id,
+    image_url: input.images[0] ?? "",
     created_at: new Date().toISOString(),
-  };
-  await writeJson(portfolioPath(item.id), item);
+  });
 }
 
-export async function updatePortfolioItem(
-  id: string,
-  input: {
-    title: string;
-    description: string | null;
-    service_date: string | null;
-    image_url: string;
-  }
-): Promise<void> {
+export async function updatePortfolioItem(id: string, input: PortfolioInput): Promise<void> {
   const existing = await getPortfolioItemById(id);
   await writeJson(portfolioPath(id), {
+    ...input,
     id,
-    title: input.title,
-    description: input.description,
-    service_date: input.service_date,
-    image_url: input.image_url,
+    image_url: input.images[0] ?? "",
     created_at: existing?.created_at ?? new Date().toISOString(),
   });
 }

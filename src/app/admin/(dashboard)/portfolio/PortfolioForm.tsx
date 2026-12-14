@@ -1,122 +1,64 @@
 "use client";
 
-import { useState } from "react";
-import { useFormState, useFormStatus } from "react-dom";
-import Image from "next/image";
-import { Loader2 } from "lucide-react";
+import Link from "next/link";
+import { useFormState } from "react-dom";
 import type { PortfolioFormState } from "./actions";
-import type { PortfolioItem } from "@/lib/portfolio";
-
-function SubmitButton({ label }: { label: string }) {
-  const { pending } = useFormStatus();
-  return (
-    <button
-      type="submit"
-      disabled={pending}
-      className="flex items-center justify-center gap-2 rounded-full bg-mac-sky-500 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-mac-sky-600 disabled:opacity-60"
-    >
-      {pending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-      {label}
-    </button>
-  );
-}
+import { portfolioCategories, type PortfolioItem } from "@/lib/portfolio-types";
+import { ImageUploader } from "@/components/admin/ImageUploader";
+import { AField, FormMessage, SaveButton, Toggle } from "@/components/admin/ui";
 
 export function PortfolioForm({
   action,
   item,
   submitLabel,
+  cities = [],
 }: {
   action: (state: PortfolioFormState, formData: FormData) => Promise<PortfolioFormState>;
   item?: PortfolioItem;
   submitLabel: string;
+  cities?: string[];
 }) {
   const [state, formAction] = useFormState(action, {});
-  const [preview, setPreview] = useState<string | null>(item?.image_url ?? null);
-
   return (
-    <form action={formAction} className="max-w-xl space-y-5">
-      {item && <input type="hidden" name="previousImageUrl" value={item.image_url} />}
-
-      <div>
-        <label htmlFor="title" className="mb-1.5 block text-sm font-medium text-mac-navy-700">
-          Título
-        </label>
-        <input
-          id="title"
-          name="title"
-          required
-          defaultValue={item?.title}
-          className="form-input"
-          placeholder="Ex.: Instalação de split em residência"
-        />
+    <form action={formAction} className="grid gap-6 xl:grid-cols-3">
+      <section className="space-y-4 rounded-2xl border border-ice-200 bg-white p-6 xl:col-span-2">
+        <AField label="Título *">
+          <input name="title" required maxLength={120} defaultValue={item?.title} className="form-input" placeholder="Ex.: Instalação de split 12.000 BTUs em apartamento" />
+        </AField>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <AField label="Categoria">
+            <select name="category" defaultValue={item?.category ?? ""} className="form-input">
+              <option value="">Sem categoria</option>
+              {portfolioCategories.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+            </select>
+          </AField>
+          <AField label="Cidade">
+            <input name="city" list="pf-cidades" maxLength={60} defaultValue={item?.city} className="form-input" placeholder="Ex.: Alfenas" />
+            <datalist id="pf-cidades">{cities.map((c) => <option key={c} value={c} />)}</datalist>
+          </AField>
+          <AField label="Data do serviço">
+            <input name="service_date" type="date" defaultValue={item?.service_date ?? ""} className="form-input" />
+          </AField>
+        </div>
+        <AField label="Descrição">
+          <textarea name="description" maxLength={1500} defaultValue={item?.description ?? ""} className="form-input min-h-[120px]" placeholder="O que foi feito, tipo de ambiente…" />
+        </AField>
+        <ImageUploader initial={item?.images} label="Fotos *" hint="A primeira foto é a capa. Use as setas para reordenar." required />
+      </section>
+      <div className="space-y-6">
+        <section className="space-y-4 rounded-2xl border border-ice-200 bg-white p-6">
+          <h2 className="font-bold text-mac-navy-800">Publicação</h2>
+          <Toggle name="active" defaultChecked={item?.active ?? true} label="Publicado no site" />
+          <AField label="Ordem de exibição" hint="Números menores aparecem primeiro.">
+            <input name="order" type="number" defaultValue={item?.order ?? 0} className="form-input" />
+          </AField>
+        </section>
+        <div className="flex flex-wrap items-center gap-3">
+          <SaveButton label={submitLabel} />
+          <Link href="/admin/portfolio" className="text-sm font-semibold text-slate-500 hover:text-mac-navy-800">Cancelar</Link>
+        </div>
+        <FormMessage state={state} />
       </div>
-
-      <div>
-        <label
-          htmlFor="description"
-          className="mb-1.5 block text-sm font-medium text-mac-navy-700"
-        >
-          Breve descrição (opcional)
-        </label>
-        <textarea
-          id="description"
-          name="description"
-          defaultValue={item?.description ?? ""}
-          className="form-input min-h-[90px] resize-y"
-          placeholder="Conte rapidamente sobre o serviço realizado"
-        />
-      </div>
-
-      <div>
-        <label
-          htmlFor="service_date"
-          className="mb-1.5 block text-sm font-medium text-mac-navy-700"
-        >
-          Data do serviço (opcional)
-        </label>
-        <input
-          id="service_date"
-          name="service_date"
-          type="date"
-          defaultValue={item?.service_date ?? ""}
-          className="form-input"
-        />
-      </div>
-
-      <div>
-        <label htmlFor="image" className="mb-1.5 block text-sm font-medium text-mac-navy-700">
-          Foto do trabalho
-        </label>
-        <input
-          id="image"
-          name="image"
-          type="file"
-          accept="image/*"
-          className="form-input"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) setPreview(URL.createObjectURL(file));
-          }}
-        />
-        {item && (
-          <p className="mt-1 text-xs text-slate-500">
-            Deixe em branco para manter a foto atual.
-          </p>
-        )}
-        {preview && (
-          <div className="relative mt-3 aspect-video w-full max-w-sm overflow-hidden rounded-xl border border-mac-navy-100 bg-ice-100">
-            <Image src={preview} alt="Pré-visualização" fill className="object-contain p-3" />
-          </div>
-        )}
-      </div>
-
-      {state.error && (
-        <p role="alert" className="text-sm font-medium text-red-600">
-          {state.error}
-        </p>
-      )}
-
-      <SubmitButton label={submitLabel} />
     </form>
   );
 }

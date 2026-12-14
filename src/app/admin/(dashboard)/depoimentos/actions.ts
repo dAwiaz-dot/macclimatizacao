@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/admin/require-admin";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
@@ -16,14 +17,17 @@ function parseInput(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim();
   const comment = String(formData.get("comment") ?? "").trim();
   const rating = Number(formData.get("rating") ?? 5);
-  return { name, comment, rating };
+  const source: "google" | "manual" = formData.get("source") === "google" ? "google" : "manual";
+  const active = formData.get("active") === "on";
+  return { name, comment, rating, source, active };
 }
 
 export async function createTestimonialAction(
   _prevState: TestimonialFormState,
   formData: FormData
 ): Promise<TestimonialFormState> {
-  const { name, comment, rating } = parseInput(formData);
+  await requireAdmin();
+  const { name, comment, rating, source, active } = parseInput(formData);
 
   if (!name || !comment) {
     return { error: "Preencha o nome e o comentário." };
@@ -32,9 +36,9 @@ export async function createTestimonialAction(
     return { error: "A avaliação deve ser de 1 a 5." };
   }
 
-  await createTestimonial({ name, comment, rating });
+  await createTestimonial({ name, comment, rating, source, active });
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/depoimentos");
   redirect("/admin/depoimentos");
 }
@@ -44,7 +48,8 @@ export async function updateTestimonialAction(
   _prevState: TestimonialFormState,
   formData: FormData
 ): Promise<TestimonialFormState> {
-  const { name, comment, rating } = parseInput(formData);
+  await requireAdmin();
+  const { name, comment, rating, source, active } = parseInput(formData);
 
   if (!name || !comment) {
     return { error: "Preencha o nome e o comentário." };
@@ -53,16 +58,17 @@ export async function updateTestimonialAction(
     return { error: "A avaliação deve ser de 1 a 5." };
   }
 
-  await updateTestimonial(id, { name, comment, rating });
+  await updateTestimonial(id, { name, comment, rating, source, active });
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/depoimentos");
   redirect("/admin/depoimentos");
 }
 
 export async function deleteTestimonialAction(id: string) {
+  await requireAdmin();
   await deleteTestimonial(id);
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/depoimentos");
 }

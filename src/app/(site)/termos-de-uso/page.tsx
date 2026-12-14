@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 export const metadata: Metadata = {
   title: "Termos de Uso",
@@ -9,12 +10,16 @@ export const metadata: Metadata = {
 
 export default function TermosDeUsoPage() {
   return (
-    <div className="bg-white py-28 sm:py-32">
+    <>
+    <PageHeader crumbs={[{ label: "Termos de uso" }]} title="Termos de uso" description="Última atualização: dezembro de 2026" />
+    <div className="bg-white py-14 sm:py-20">
       <Container className="max-w-3xl">
-        <h1 className="text-3xl font-bold text-mac-navy-800">Termos de Uso</h1>
-        <p className="mt-2 text-sm text-slate-500">
-          Última atualização: julho de 2026
-        </p>
+        <section className="text-sm leading-relaxed text-slate-600">
+          <h2 className="text-lg font-semibold text-mac-navy-800">Ferramentas do site</h2>
+          <p className="mt-2">
+            A calculadora de BTUs e o diagnóstico rápido oferecem apenas orientações estimativas e não substituem a avaliação técnica no local. Preços e disponibilidade de produtos estão sujeitos à confirmação no atendimento.
+          </p>
+        </section>
 
         <div className="mt-8 space-y-6 text-sm leading-relaxed text-slate-600">
           <section>
@@ -62,5 +67,6 @@ export default function TermosDeUsoPage() {
         </div>
       </Container>
     </div>
+    </>
   );
 }

@@ -1,52 +1,19 @@
-import Script from "next/script";
+import { getContent, defaultSettings } from "@/lib/site-content";
+import { CookieConsent } from "./CookieConsent";
 
 /**
- * Carrega Google Analytics (GA4), Google Tag Manager e Meta Pixel apenas
- * quando os respectivos IDs estiverem definidos em variáveis de ambiente
- * (ver .env.example). Sem os IDs, nenhum script de terceiros é carregado.
+ * IDs públicos de rastreamento (GA4, GTM, Meta Pixel) vêm do painel
+ * (Configurações) ou das variáveis NEXT_PUBLIC_*. Nenhum script de terceiros
+ * é carregado antes do visitante aceitar os cookies.
  */
-export function AnalyticsScripts() {
-  const gaId = process.env.NEXT_PUBLIC_GA_ID;
-  const gtmId = process.env.NEXT_PUBLIC_GTM_ID;
-  const pixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID;
-
+export async function AnalyticsScripts() {
+  const settings = await getContent("settings", defaultSettings);
+  const clean = (v: string, re: RegExp) => (re.test(v.trim()) ? v.trim() : "");
   return (
-    <>
-      {gtmId && (
-        <Script id="gtm-init" strategy="afterInteractive">
-          {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${gtmId}');`}
-        </Script>
-      )}
-
-      {gaId && (
-        <>
-          <Script
-            src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
-            strategy="afterInteractive"
-          />
-          <Script id="ga-init" strategy="afterInteractive">
-            {`window.dataLayer = window.dataLayer || [];
-              function gtag(){dataLayer.push(arguments);}
-              gtag('js', new Date());
-              gtag('config', '${gaId}');`}
-          </Script>
-        </>
-      )}
-
-      {pixelId && (
-        <Script id="meta-pixel-init" strategy="afterInteractive">
-          {`!function(f,b,e,v,n,t,s)
-            {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-            n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-            n.queue=[];t=b.createElement(e);t.async=!0;
-            t.src=v;s=b.getElementsByTagName(e)[0];
-            s.parentNode.insertBefore(t,s)}(window, document,'script',
-            'https://connect.facebook.net/en_US/fbevents.js');
-            fbq('init', '${pixelId}');
-            fbq('track', 'PageView');`}
-        </Script>
-      )}
-    </>
+    <CookieConsent
+      gaId={clean(settings.gaId || process.env.NEXT_PUBLIC_GA_ID || "", /^G-[A-Z0-9]+$/)}
+      gtmId={clean(settings.gtmId || process.env.NEXT_PUBLIC_GTM_ID || "", /^GTM-[A-Z0-9]+$/)}
+      pixelId={clean(settings.metaPixelId || process.env.NEXT_PUBLIC_META_PIXEL_ID || "", /^\d+$/)}
+    />
   );
 }

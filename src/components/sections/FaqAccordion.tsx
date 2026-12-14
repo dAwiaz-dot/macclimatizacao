@@ -1,44 +1,18 @@
-"use client";
+import { Plus } from "lucide-react";
 
-import { useState } from "react";
-import { ChevronDown } from "lucide-react";
-import { clsx } from "clsx";
-import type { FaqItem } from "@/lib/faq";
-
-export function FaqAccordion({ items }: { items: FaqItem[] }) {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
-
+/** Acordeão sem JavaScript (details/summary): acessível por teclado. */
+export function FaqAccordion({ items }: { items: { question: string; answer: string; id?: string }[] }) {
   return (
-    <div className="mx-auto mt-10 max-w-3xl divide-y divide-mac-navy-100 rounded-2xl border border-mac-navy-100">
-      {items.map((item, index) => {
-        const isOpen = openIndex === index;
-        return (
-          <div key={item.id}>
-            <button
-              type="button"
-              className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
-              aria-expanded={isOpen}
-              onClick={() => setOpenIndex(isOpen ? null : index)}
-            >
-              <span className="text-sm font-semibold text-mac-navy-800 sm:text-base">
-                {item.question}
-              </span>
-              <ChevronDown
-                className={clsx(
-                  "h-5 w-5 shrink-0 text-mac-sky-500 transition-transform",
-                  isOpen && "rotate-180"
-                )}
-                aria-hidden="true"
-              />
-            </button>
-            {isOpen && (
-              <div className="px-5 pb-4 text-sm leading-relaxed text-slate-600">
-                {item.answer}
-              </div>
-            )}
-          </div>
-        );
-      })}
+    <div className="divide-y divide-ice-200 border-y border-ice-200">
+      {items.map((item, index) => (
+        <details key={item.id ?? item.question} className="group" open={index === 0}>
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left [&::-webkit-details-marker]:hidden">
+            <h3 className="text-base font-semibold text-mac-navy-800">{item.question}</h3>
+            <Plus className="h-5 w-5 shrink-0 text-mac-sky-500 transition-transform duration-200 group-open:rotate-45" aria-hidden="true" />
+          </summary>
+          <p className="pb-5 pr-8 leading-relaxed text-slate-600">{item.answer}</p>
+        </details>
+      ))}
     </div>
   );
 }

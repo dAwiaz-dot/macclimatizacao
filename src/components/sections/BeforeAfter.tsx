@@ -4,45 +4,32 @@ import { BeforeAfterSlider } from "./BeforeAfterSlider";
 import { getContent, defaultBeforeAfterHeader } from "@/lib/site-content";
 import { getBeforeAfterItems } from "@/lib/before-after";
 
-export async function BeforeAfter() {
-  const [header, items] = await Promise.all([
+/** Só aparece quando existe ao menos um par de fotos cadastrado. */
+export async function BeforeAfter({ limit = 2 }: { limit?: number }) {
+  const [header, all] = await Promise.all([
     getContent("beforeAfterHeader", defaultBeforeAfterHeader),
     getBeforeAfterItems(),
   ]);
+  const items = all.filter((i) => i.before_image_url && i.after_image_url).slice(0, limit);
+  if (items.length === 0) return null;
 
   return (
-    <section className="bg-white py-20 sm:py-24">
+    <section className="bg-white py-20 sm:py-28">
       <Container>
-        <SectionHeading
-          eyebrow={header.eyebrow}
-          title={header.title}
-          description={header.description}
-        />
-
-        {items.length === 0 ? (
-          <div className="mx-auto mt-10 max-w-3xl">
-            <BeforeAfterSlider
-              beforeLabel="Antes da higienização (foto pendente)"
-              afterLabel="Depois da higienização (foto pendente)"
-            />
-          </div>
-        ) : (
-          <div className="mx-auto mt-10 max-w-3xl space-y-10">
-            {items.map((item) => (
-              <div key={item.id}>
-                <h3 className="mb-3 text-center text-sm font-semibold text-mac-navy-800">
-                  {item.title}
-                </h3>
-                <BeforeAfterSlider
-                  beforeLabel={`${item.title} — antes`}
-                  afterLabel={`${item.title} — depois`}
-                  beforeImageUrl={item.before_image_url}
-                  afterImageUrl={item.after_image_url}
-                />
-              </div>
-            ))}
-          </div>
-        )}
+        <SectionHeading eyebrow={header.eyebrow} title={header.title} description={header.description} />
+        <div className={items.length > 1 ? "mt-12 grid gap-8 lg:grid-cols-2" : "mx-auto mt-12 max-w-4xl"}>
+          {items.map((item) => (
+            <figure key={item.id}>
+              <BeforeAfterSlider
+                beforeLabel={`${item.title} — antes`}
+                afterLabel={`${item.title} — depois`}
+                beforeImageUrl={item.before_image_url}
+                afterImageUrl={item.after_image_url}
+              />
+              <figcaption className="mt-3 text-sm font-semibold text-mac-navy-700">{item.title}</figcaption>
+            </figure>
+          ))}
+        </div>
       </Container>
     </section>
   );

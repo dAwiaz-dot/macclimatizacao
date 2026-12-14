@@ -3,11 +3,8 @@ import { siteUrl } from "@/data/company";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-      disallow: "/admin",
-    },
+    rules: { userAgent: "*", allow: "/", disallow: ["/admin", "/api/"] },
     sitemap: `${siteUrl}/sitemap.xml`,
+    host: siteUrl,
   };
 }

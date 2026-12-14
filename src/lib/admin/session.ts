@@ -2,7 +2,6 @@ import { sessionSecret } from "./env";
 
 export const SESSION_COOKIE = "admin_session";
 const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 dias
-const SESSION_PAYLOAD = "authenticated";
 
 function toHex(buffer: ArrayBuffer): string {
   return Array.from(new Uint8Array(buffer))
@@ -32,14 +31,22 @@ function timingSafeEqual(a: string, b: string): boolean {
   return mismatch === 0;
 }
 
+// Token = "<expiração em segundos>.<assinatura HMAC>". A expiração fica
+// dentro do que é assinado, então não dá pra estender a sessão no cliente.
 export async function createSessionToken(): Promise<string> {
-  return sign(SESSION_PAYLOAD);
+  const exp = Math.floor(Date.now() / 1000) + SESSION_MAX_AGE;
+  const payload = `v2.${exp}`;
+  return `${payload}.${await sign(payload)}`;
 }
 
 export async function isValidSessionToken(token: string | undefined | null): Promise<boolean> {
   if (!token || !sessionSecret) return false;
-  const expected = await createSessionToken();
-  return timingSafeEqual(token, expected);
+  const parts = token.split(".");
+  if (parts.length !== 3 || parts[0] !== "v2") return false;
+  const exp = Number(parts[1]);
+  if (!Number.isFinite(exp) || exp * 1000 < Date.now()) return false;
+  const expected = await sign(`${parts[0]}.${parts[1]}`);
+  return timingSafeEqual(parts[2], expected);
 }
 
 export const sessionCookieOptions = {

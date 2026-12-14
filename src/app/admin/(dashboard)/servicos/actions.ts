@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/admin/require-admin";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { uploadImage } from "@/lib/admin/blob-store";
@@ -20,6 +21,7 @@ export async function updateServiceAction(
   _prevState: ServiceFormState,
   formData: FormData
 ): Promise<ServiceFormState> {
+  await requireAdmin();
   const name = String(formData.get("name") ?? "").trim();
   const shortDescription = String(formData.get("shortDescription") ?? "").trim();
   const whatsappContext = String(formData.get("whatsappContext") ?? "").trim();
@@ -52,7 +54,7 @@ export async function updateServiceAction(
     ...(imageUrl ? { image_url: imageUrl } : {}),
   });
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/servicos");
   revalidatePath(`/servicos/${slug}`);
   revalidatePath("/admin/servicos");
